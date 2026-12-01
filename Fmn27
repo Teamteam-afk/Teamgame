@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b16">
+<title>Football Manager Nangrong 27</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#080b16;color:#e8eefc;font-family:Roboto,"Noto Sans Thai",system-ui,-apple-system,sans-serif;font-size:15px;overscroll-behavior:none}
+#app{min-height:100%}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font-family:inherit;width:100%;background:#141c31;border:1px solid #22304d;border-radius:9px;padding:9px 11px;color:#e8eefc;font-size:14px;outline:none}
+input:focus,select:focus{border-color:#2b7fff}
+.card{background:#0e1424;border:1px solid #22304d;border-radius:14px}
+.card2{background:#141c31;border:1px solid #22304d;border-radius:12px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5d7096;font-weight:700}
+.btn{border-radius:10px;padding:11px 16px;font-weight:600;font-size:14px;transition:.12s}
+.btn:active{transform:scale(.975)}
+.b1{background:linear-gradient(135deg,#e0235f,#7c3aed);color:#fff}
+.b2{background:#141c31;border:1px solid #22304d;color:#8ba0c4}
+.b3{background:#2b7fff;color:#fff}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(34,48,77,.45);padding-bottom:4px;margin-bottom:4px}
+.mut{color:#8ba0c4}.mut2{color:#5d7096}
+.hdr{position:sticky;top:0;z-index:20;background:rgba(8,11,22,.96);backdrop-filter:blur(8px);border-bottom:1px solid #22304d}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(14,20,36,.97);backdrop-filter:blur(8px);border-top:1px solid #22304d;padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr)}
+.nav button{padding:9px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#5d7096}
+.nav button.on{color:#ff4d84}
+.nav button span:first-child{font-size:17px;line-height:1}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 12px 96px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:100%;max-width:520px;max-height:74vh;overflow-y:auto;background:#0e1424;border:1px solid #22304d;border-radius:18px 18px 0 0;padding:0 0 8px}
+@media(min-width:860px){.sheet{align-items:center}.sheet>div{border-radius:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+.pitch{position:relative;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid #22304d;
+background:repeating-linear-gradient(0deg,#10291a,#10291a 9%,#14321f 9%,#14321f 18%)}
+.pl{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:8px;font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.7);overflow:hidden;text-align:center;line-height:1}
+.dot.e{border-style:dashed;border-color:rgba(255,255,255,.35);background:rgba(0,0,0,.35)}
+.pl small{font-size:8px;background:rgba(0,0,0,.55);color:#cfd9ee;padding:0 3px;border-radius:3px}
+.ev{display:flex;gap:8px;padding:8px 10px;border-radius:10px;background:#141c31;margin-bottom:6px}
+.ev.g{background:rgba(224,35,95,.16);border:1px solid rgba(224,35,95,.35)}
+.ev b{color:#f2c018;font-size:10px;min-width:22px;padding-top:2px}
+.ev p{margin:0;font-size:12px;line-height:1.45;color:#8ba0c4}
+.ev.g p{color:#fff;font-weight:600}
+.tabs{display:flex;border-top:1px solid #22304d}
+.tabs button{flex:1;padding:9px 0;font-size:11.5px;color:#5d7096;border-bottom:2px solid transparent}
+.tabs button.on{color:#fff;border-bottom-color:#e0235f}
+.pbar{height:5px;border-radius:3px;background:#1b2540;overflow:hidden}
+.pbar>i{display:block;height:100%;border-radius:3px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ============ utils ============ */
+function fnv(s){var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619);}return x>>>0;}
+function mul(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6d2b79f5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function ri(r,a,b){return a+Math.floor(r()*(b-a+1));}
+function pick(r,a){return a[Math.floor(r()*a.length)];}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function addDays(iso,n){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function fmt(iso){var d=new Date(iso+"T12:00:00Z");var m=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];return d.getUTCDate()+" "+m[d.getUTCMonth()]+" "+(d.getUTCFullYear()+543);}
+function money(v){return "฿"+v.toFixed(1)+"M";}
+
+/* ============ attributes ============ */
+var AK=["finishing","passing","crossing","dribbling","firstTouch","heading","tackling","marking","decisions","positioning","vision","composure","teamwork","pace","acceleration","stamina","strength","gk"];
+var AL={finishing:"ยิงประตู",passing:"ผ่านบอล",crossing:"ครอส",dribbling:"เลี้ยงบอล",firstTouch:"ควบคุมบอล",heading:"โหม่ง",tackling:"แท็กเกิล",marking:"ประกบ",decisions:"ตัดสินใจ",positioning:"ยืนตำแหน่ง",vision:"วิสัยทัศน์",composure:"ใจเย็น",teamwork:"ทีมเวิร์ก",pace:"ความเร็ว",acceleration:"ออกตัว",stamina:"ความอึด",strength:"แข็งแรง",gk:"รับบอล"};
+var POSB={
+ GK:{gk:8,finishing:-14,dribbling:-10,tackling:-10,marking:-11,pace:-6,crossing:-10,passing:-6,positioning:-3},
+ CB:{tackling:4,marking:4,heading:5,strength:4,positioning:3,finishing:-6,dribbling:-4,crossing:-4},
+ LB:{crossing:3,tackling:2,stamina:3,pace:2,finishing:-5,heading:-3},
+ RB:{crossing:3,tackling:2,stamina:3,pace:2,finishing:-5,heading:-3},
+ DM:{tackling:3,marking:2,passing:2,positioning:3,teamwork:3,stamina:2,finishing:-4},
+ CM:{passing:3,vision:3,firstTouch:2,teamwork:2,stamina:3},
+ AM:{passing:3,vision:4,firstTouch:3,dribbling:3,composure:2,tackling:-3,marking:-4},
+ LW:{dribbling:4,crossing:3,pace:3,acceleration:3,tackling:-4,marking:-5,heading:-3,strength:-2},
+ RW:{dribbling:4,crossing:3,pace:3,acceleration:3,tackling:-4,marking:-5,heading:-3,strength:-2},
+ ST:{finishing:6,heading:3,composure:2,pace:2,acceleration:2,tackling:-6,marking:-7,passing:-2}
+};
+function buildAttrs(seed,pos,ca){
+ var r=mul(fnv(seed)),base=Math.pow(clamp(ca,1,200)/200,0.85)*20,bias=POSB[pos]||{},a={},k,i;
+ for(i=0;i<AK.length;i++){k=AK[i];
+  if(pos==="GK"&&k!=="gk"){a[k]=clamp(Math.round(2+r()*5),1,20);continue;}
+  if(pos!=="GK"&&k==="gk"){a[k]=clamp(Math.round(1+r()*4),1,20);continue;}
+  a[k]=clamp(Math.round(base+(bias[k]||0)+(r()-0.5)*5.5),1,20);
+ }
+ return a;
+}
+function wageOf(ca,rep,age){var w=Math.pow(ca/200,2.4)*240*(0.55+rep/150);if(age<21)w*=0.45;else if(age<24)w*=0.75;return Math.max(0.5,Math.round(w*10)/10);}
+function valueOf(ca,pa,age,rep){var b=Math.pow(ca/200,3.1)*180+(pa-ca)*0.54;b*=0.6+rep/180;if(age<=21)b*=1.5;else if(age<=25)b*=1.28;else if(age>32)b*=0.3;else if(age>29)b*=0.62;return Math.max(0.2,Math.round(b*10)/10);}
+function stars(ca,rep){var rel=ca/200*100+(60-rep)*0.4;return rel>=78?5:rel>=66?4.5:rel>=56?4:rel>=46?3.5:rel>=38?3:rel>=30?2.5:rel>=24?2:1.5;}
+
+/* ============ data: clubs ============ */
+var LEAGUES=[{id:"pl",name:"Premier League",country:"England"},{id:"laliga",name:"La Liga",country:"Spain"}];
+var CLUBDATA=[
+["arsenal","Arsenal","ARS","pl","England","#EF0107","#FFFFFF",92,"Emirates Stadium",60704],
+["liverpool","Liverpool","LIV","pl","England","#C8102E","#00B2A9",94,"Anfield",61276],
+["mancity","Manchester City","MCI","pl","England","#6CABDD","#1C2C5B",95,"Etihad Stadium",53400],
+["manutd","Manchester United","MUN","pl","England","#DA291C","#FBE122",90,"Old Trafford",74310],
+["chelsea","Chelsea","CHE","pl","England","#034694","#FFFFFF",88,"Stamford Bridge",40343],
+["tottenham","Tottenham Hotspur","TOT","pl","England","#132257","#FFFFFF",85,"Tottenham Hotspur Stadium",62850],
+["newcastle","Newcastle United","NEW","pl","England","#241F20","#FFFFFF",84,"St James' Park",52305],
+["astonvilla","Aston Villa","AVL","pl","England","#670E36","#95BFE5",82,"Villa Park",42657],
+["brighton","Brighton & Hove Albion","BHA","pl","England","#0057B8","#FFFFFF",78,"Amex Stadium",31876],
+["westham","West Ham United","WHU","pl","England","#7A263A","#1BB1E7",77,"London Stadium",62500],
+["palace","Crystal Palace","CRY","pl","England","#1B458F","#C4122E",74,"Selhurst Park",25486],
+["everton","Everton","EVE","pl","England","#003399","#FFFFFF",73,"Hill Dickinson Stadium",52888],
+["fulham","Fulham","FUL","pl","England","#FFFFFF","#000000",72,"Craven Cottage",29600],
+["leeds","Leeds United","LEE","pl","England","#FFFFFF","#1D428A",72,"Elland Road",37790],
+["forest","Nottingham Forest","NFO","pl","England","#DD0000","#FFFFFF",71,"City Ground",30404],
+["wolves","Wolverhampton","WOL","pl","England","#FDB913","#231F20",70,"Molineux",31750],
+["bournemouth","AFC Bournemouth","BOU","pl","England","#DA291C","#000000",70,"Vitality Stadium",11307],
+["brentford","Brentford","BRE","pl","England","#E30613","#FFFFFF",69,"Gtech Community Stadium",17250],
+["sunderland","Sunderland","SUN","pl","England","#EB172B","#FFFFFF",68,"Stadium of Light",49000],
+["burnley","Burnley","BUR","pl","England","#6C1D45","#99D6EA",64,"Turf Moor",21944],
+["realmadrid","Real Madrid","RMA","laliga","Spain","#FEBE10","#FFFFFF",96,"Santiago Bernabéu",83186],
+["barcelona","FC Barcelona","BAR","laliga","Spain","#A50044","#004D98",94,"Spotify Camp Nou",99354],
+["atletico","Atlético Madrid","ATM","laliga","Spain","#CB3524","#1A2B4A",90,"Metropolitano",70460],
+["athletic","Athletic Club","ATH","laliga","Spain","#EE2523","#FFFFFF",80,"San Mamés",53289],
+["sevilla","Sevilla FC","SEV","laliga","Spain","#D81920","#FFFFFF",80,"Sánchez-Pizjuán",43883],
+["villarreal","Villarreal CF","VIL","laliga","Spain","#FFE667","#005187",80,"La Cerámica",23008],
+["sociedad","Real Sociedad","RSO","laliga","Spain","#0067B1","#FFFFFF",79,"Reale Arena",39500],
+["betis","Real Betis","BET","laliga","Spain","#00954C","#FFFFFF",78,"Benito Villamarín",60721],
+["valencia","Valencia CF","VAL","laliga","Spain","#FFFFFF","#F58220",77,"Mestalla",49430],
+["girona","Girona FC","GIR","laliga","Spain","#CD2534","#FFFFFF",74,"Montilivi",14624],
+["celta","Celta Vigo","CEL","laliga","Spain","#8AC3EE","#FFFFFF",69,"Balaídos",29000],
+["osasuna","CA Osasuna","OSA","laliga","Spain","#D91A21","#0A346F",68,"El Sadar",23576],
+["mallorca","RCD Mallorca","MLL","laliga","Spain","#E20613","#000000",67,"Son Moix",23142],
+["rayo","Rayo Vallecano","RAY","laliga","Spain","#FFFFFF","#E53027",67,"Vallecas",14708],
+["espanyol","RCD Espanyol","ESP","laliga","Spain","#007FC8","#FFFFFF",66,"RCDE Stadium",40000],
+["getafe","Getafe CF","GET","laliga","Spain","#005999","#FFFFFF",66,"Coliseum",17393],
+["alaves","Deportivo Alavés","ALA","laliga","Spain","#0761AF","#FFFFFF",64,"Mendizorroza",19840],
+["levante","Levante UD","LEV","laliga","Spain","#005999","#B4053A",61,"Ciutat de València",26354],
+["elche","Elche CF","ELC","laliga","Spain","#00913F","#FFFFFF",60,"Martínez Valero",31388],
+["oviedo","Real Oviedo","OVI","laliga","Spain","#003DA5","#FFFFFF",59,"Carlos Tartiere",30500]
+];
+
+/* ============ data: real players ============ */
+var REAL={
+arsenal:[
+["David Raya","GK",31,"Spain",152,158],["Kepa Arrizabalaga","GK",32,"Spain",138,145],
+["William Saliba","CB",25,"France",165,180],["Gabriel Magalhães","CB",28,"Brazil",162,168],
+["Ben White","RB",28,"England",155,160],["Jurriën Timber","RB",25,"Netherlands",155,172],
+["Riccardo Calafiori","CB",24,"Italy",145,165],["Myles Lewis-Skelly","LB",19,"England",128,168],
+["Declan Rice","CM",27,"England",168,175],["Martin Ødegaard","AM",27,"Norway",162,170],
+["Mikel Merino","CM",30,"Spain",148,153],["Martín Zubimendi","DM",27,"Spain",160,168],
+["Bukayo Saka","RW",24,"England",170,182],["Gabriel Martinelli","LW",25,"Brazil",150,168],
+["Leandro Trossard","LW",31,"Belgium",146,148],["Kai Havertz","ST",27,"Germany",155,162],
+["Viktor Gyökeres","ST",28,"Sweden",160,168],["Gabriel Jesus","ST",29,"Brazil",143,150],
+["Noni Madueke","RW",24,"England",140,158],["Eberechi Eze","AM",28,"England",150,158],
+["Ethan Nwaneri","AM",19,"England",120,176]],
+liverpool:[
+["Alisson Becker","GK",33,"Brazil",170,174],["Giorgi Mamardashvili","GK",25,"Georgia",148,168],
+["Virgil van Dijk","CB",34,"Netherlands",168,170],["Ibrahima Konaté","CB",27,"France",158,172],
+["Milos Kerkez","LB",22,"Hungary",140,166],["Andy Robertson","LB",32,"Scotland",148,152],
+["Jeremie Frimpong","RB",25,"Netherlands",142,152],["Conor Bradley","RB",23,"England",132,156],
+["Ryan Gravenberch","DM",24,"Netherlands",156,176],["Alexis Mac Allister","CM",27,"Argentina",160,165],
+["Dominik Szoboszlai","CM",25,"Hungary",152,162],["Curtis Jones","CM",25,"England",140,152],
+["Wataru Endo","DM",33,"Japan",133,136],["Mohamed Salah","RW",34,"Egypt",172,174],
+["Cody Gakpo","LW",27,"Netherlands",152,162],["Florian Wirtz","AM",23,"Germany",172,186],
+["Hugo Ekitike","ST",24,"France",146,170],["Alexander Isak","ST",26,"Sweden",166,173],
+["Federico Chiesa","RW",28,"Italy",138,148],["Rio Ngumoha","LW",17,"England",104,166]],
+mancity:[
+["Gianluigi Donnarumma","GK",27,"Italy",166,175],["James Trafford","GK",23,"England",130,156],
+["Rúben Dias","CB",29,"Portugal",168,171],["Joško Gvardiol","CB",24,"Croatia",158,176],
+["John Stones","CB",32,"England",148,150],["Nathan Aké","CB",31,"Netherlands",143,146],
+["Rayan Aït-Nouri","LB",25,"Algeria",145,158],["Matheus Nunes","RB",27,"Portugal",138,148],
+["Rodri","DM",29,"Spain",175,178],["Nico González","CM",24,"Spain",142,158],
+["Bernardo Silva","AM",31,"Portugal",156,158],["Tijjani Reijnders","CM",27,"Netherlands",152,160],
+["Phil Foden","AM",26,"England",165,178],["Jérémy Doku","LW",24,"Belgium",146,163],
+["Savinho","RW",22,"Brazil",142,168],["Oscar Bobb","RW",23,"Norway",128,156],
+["Erling Haaland","ST",26,"Norway",186,196],["Omar Marmoush","ST",27,"Egypt",145,155],
+["Nico O'Reilly","CM",21,"England",120,152]],
+manutd:[
+["André Onana","GK",30,"Cameroon",144,148],["Senne Lammens","GK",23,"Belgium",126,152],
+["Lisandro Martínez","CB",28,"Argentina",150,158],["Matthijs de Ligt","CB",27,"Netherlands",152,162],
+["Leny Yoro","CB",20,"France",128,174],["Harry Maguire","CB",33,"England",136,138],
+["Diogo Dalot","RB",27,"Portugal",145,152],["Noussair Mazraoui","RB",28,"Morocco",140,145],
+["Luke Shaw","LB",31,"England",136,140],["Patrick Dorgu","LB",21,"Denmark",126,154],
+["Bruno Fernandes","AM",31,"Portugal",160,164],["Kobbie Mainoo","CM",21,"England",140,166],
+["Casemiro","DM",34,"Brazil",136,138],["Manuel Ugarte","DM",25,"Uruguay",138,148],
+["Mason Mount","AM",27,"England",132,145],["Amad Diallo","RW",23,"Ivory Coast",136,156],
+["Bryan Mbeumo","RW",26,"Cameroon",143,151],["Matheus Cunha","ST",27,"Brazil",145,155],
+["Benjamin Šeško","ST",23,"Slovenia",142,172]],
+chelsea:[
+["Robert Sánchez","GK",28,"Spain",138,145],["Filip Jörgensen","GK",24,"Denmark",126,150],
+["Levi Colwill","CB",23,"England",146,168],["Wesley Fofana","CB",25,"France",142,158],
+["Tosin Adarabioyo","CB",28,"England",132,138],["Reece James","RB",26,"England",150,158],
+["Malo Gusto","RB",23,"France",140,158],["Marc Cucurella","LB",28,"Spain",145,150],
+["Moisés Caicedo","DM",24,"Ecuador",162,172],["Enzo Fernández","CM",25,"Argentina",155,168],
+["Romeo Lavia","DM",22,"Belgium",132,160],["Cole Palmer","AM",24,"England",168,182],
+["Pedro Neto","LW",26,"Portugal",145,155],["Jamie Gittens","LW",22,"England",136,162],
+["Estêvão","RW",19,"Brazil",126,182],["João Pedro","ST",24,"Brazil",148,160],
+["Liam Delap","ST",23,"England",132,154],["Alejandro Garnacho","LW",22,"Argentina",142,166]],
+tottenham:[
+["Guglielmo Vicario","GK",29,"Italy",140,145],["Cristian Romero","CB",28,"Argentina",158,165],
+["Micky van de Ven","CB",25,"Netherlands",148,166],["Kevin Danso","CB",27,"Austria",132,138],
+["Pedro Porro","RB",26,"Spain",145,152],["Destiny Udogie","LB",23,"Italy",140,162],
+["Rodrigo Bentancur","DM",29,"Uruguay",140,145],["Yves Bissouma","DM",29,"Mali",132,138],
+["James Maddison","AM",29,"England",148,152],["Lucas Bergvall","CM",20,"Sweden",130,170],
+["Pape Matar Sarr","CM",23,"Senegal",140,158],["Mohammed Kudus","RW",26,"Ghana",148,158],
+["Brennan Johnson","RW",25,"Wales",138,150],["Xavi Simons","AM",23,"Netherlands",152,176],
+["Wilson Odobert","LW",21,"France",126,154],["Dominic Solanke","ST",28,"England",140,145],
+["Richarlison","ST",29,"Brazil",138,145],["Randal Kolo Muani","ST",27,"France",142,152]],
+newcastle:[
+["Nick Pope","GK",34,"England",143,146],["Aaron Ramsdale","GK",28,"England",135,145],
+["Sven Botman","CB",26,"Netherlands",148,160],["Fabian Schär","CB",34,"Switzerland",136,138],
+["Dan Burn","CB",34,"England",130,132],["Malick Thiaw","CB",25,"Germany",138,156],
+["Kieran Trippier","RB",35,"England",132,134],["Tino Livramento","RB",23,"England",142,164],
+["Lewis Hall","LB",22,"England",132,156],["Bruno Guimarães","CM",28,"Brazil",160,166],
+["Sandro Tonali","CM",26,"Italy",152,162],["Joelinton","CM",29,"Brazil",148,152],
+["Joe Willock","CM",26,"England",132,145],["Anthony Gordon","LW",25,"England",150,162],
+["Harvey Barnes","LW",28,"England",142,148],["Jacob Murphy","RW",31,"England",132,135],
+["Nick Woltemade","ST",24,"Germany",142,166],["Yoane Wissa","ST",29,"DR Congo",135,140]],
+astonvilla:[
+["Emiliano Martínez","GK",33,"Argentina",158,160],["Ezri Konsa","CB",28,"England",145,152],
+["Pau Torres","CB",29,"Spain",145,152],["Tyrone Mings","CB",33,"England",130,133],
+["Matty Cash","RB",28,"Poland",135,140],["Lucas Digne","LB",32,"France",132,135],
+["Ian Maatsen","LB",24,"Netherlands",132,152],["Boubacar Kamara","DM",26,"France",148,158],
+["Amadou Onana","DM",24,"Belgium",140,158],["Youri Tielemans","CM",29,"Belgium",148,152],
+["John McGinn","CM",31,"Scotland",142,145],["Morgan Rogers","AM",24,"England",146,168],
+["Emiliano Buendía","AM",29,"Argentina",135,140],["Leon Bailey","RW",28,"Jamaica",138,145],
+["Ollie Watkins","ST",30,"England",152,155],["Donyell Malen","RW",27,"Netherlands",138,145],
+["Jhon Durán","ST",22,"Colombia",138,168]],
+realmadrid:[
+["Thibaut Courtois","GK",34,"Belgium",175,176],["Andriy Lunin","GK",27,"Ukraine",140,155],
+["Éder Militão","CB",28,"Brazil",155,162],["Antonio Rüdiger","CB",33,"Germany",156,158],
+["Dean Huijsen","CB",21,"Spain",142,180],["Trent Alexander-Arnold","RB",27,"England",165,170],
+["Dani Carvajal","RB",34,"Spain",143,144],["Ferland Mendy","LB",31,"France",145,148],
+["Álvaro Carreras","LB",23,"Spain",138,162],["Aurélien Tchouaméni","DM",26,"France",158,168],
+["Federico Valverde","CM",28,"Uruguay",168,172],["Eduardo Camavinga","CM",23,"France",155,176],
+["Jude Bellingham","AM",23,"England",180,192],["Arda Güler","AM",21,"Turkey",144,178],
+["Vinícius Júnior","LW",26,"Brazil",182,188],["Rodrygo","RW",25,"Brazil",165,175],
+["Kylian Mbappé","ST",27,"France",186,192],["Brahim Díaz","RW",27,"Morocco",148,155],
+["Gonzalo García","ST",22,"Spain",128,160]],
+barcelona:[
+["Joan García","GK",25,"Spain",146,170],["Marc-André ter Stegen","GK",34,"Germany",148,150],
+["Pau Cubarsí","CB",19,"Spain",148,184],["Ronald Araújo","CB",27,"Uruguay",158,168],
+["Íñigo Martínez","CB",35,"Spain",143,144],["Jules Koundé","RB",27,"France",158,165],
+["Alejandro Balde","LB",22,"Spain",148,172],["Frenkie de Jong","CM",29,"Netherlands",158,163],
+["Pedri","CM",23,"Spain",174,186],["Gavi","CM",21,"Spain",150,176],
+["Marc Casadó","DM",22,"Spain",132,160],["Dani Olmo","AM",28,"Spain",156,163],
+["Fermín López","AM",23,"Spain",143,168],["Lamine Yamal","RW",19,"Spain",174,199],
+["Raphinha","LW",29,"Brazil",168,171],["Robert Lewandowski","ST",37,"Poland",148,148],
+["Ferran Torres","ST",26,"Spain",148,158],["Marcus Rashford","LW",28,"England",145,155]],
+atletico:[
+["Jan Oblak","GK",33,"Slovenia",156,160],["Robin Le Normand","CB",29,"Spain",148,152],
+["José María Giménez","CB",31,"Uruguay",148,150],["Clément Lenglet","CB",31,"France",130,133],
+["Nahuel Molina","RB",28,"Argentina",140,145],["Marcos Llorente","RB",31,"Spain",145,148],
+["Matteo Ruggeri","LB",24,"Italy",132,152],["Pablo Barrios","CM",23,"Spain",146,170],
+["Koke","CM",34,"Spain",143,146],["Conor Gallagher","CM",26,"England",140,152],
+["Rodrigo De Paul","CM",32,"Argentina",142,145],["Giovani Lo Celso","AM",30,"Argentina",140,145],
+["Julián Álvarez","ST",26,"Argentina",166,178],["Antoine Griezmann","ST",35,"France",153,154],
+["Alexander Sørloth","ST",30,"Norway",145,148],["Nico González","LW",24,"Spain",140,158],
+["Giacomo Raspadori","ST",26,"Italy",138,148]],
+sociedad:[
+["Álex Remiro","GK",31,"Spain",145,148],["Igor Zubeldia","CB",29,"Spain",138,145],
+["Jon Aramburu","RB",24,"Venezuela",130,150],["Brais Méndez","CM",29,"Spain",140,148],
+["Beñat Turrientes","CM",24,"Spain",128,150],["Takefusa Kubo","RW",25,"Japan",150,162],
+["Ander Barrenetxea","LW",24,"Spain",135,152],["Mikel Oyarzabal","ST",29,"Spain",150,155],
+["Orri Óskarsson","ST",21,"Iceland",128,160],["Luka Sučić","CM",24,"Croatia",132,156]],
+villarreal:[
+["Luiz Júnior","GK",25,"Brazil",132,152],["Rafa Marín","CB",24,"Spain",128,150],
+["Juan Foyth","CB",28,"Argentina",138,145],["Sergi Cardona","LB",27,"Spain",128,138],
+["Santi Comesaña","CM",30,"Spain",138,142],["Dani Parejo","CM",37,"Spain",136,136],
+["Pape Gueye","DM",27,"Senegal",132,140],["Álex Baena","AM",25,"Spain",146,164],
+["Nicolas Pépé","RW",31,"Ivory Coast",132,138],["Ayoze Pérez","ST",33,"Spain",138,142],
+["Gerard Moreno","ST",34,"Spain",140,142]],
+sevilla:[
+["Ørjan Nyland","GK",36,"Norway",130,131],["Loïc Badé","CB",26,"France",138,156],
+["Kike Salas","CB",24,"Spain",125,146],["Juanlu Sánchez","RB",22,"Spain",128,152],
+["Djibril Sow","CM",29,"Switzerland",132,138],["Lucien Agoumé","CM",24,"France",125,146],
+["Rubén Vargas","LW",27,"Switzerland",132,140],["Isaac Romero","ST",26,"Spain",132,150],
+["Akor Adams","ST",26,"Nigeria",128,146],["Alexis Sánchez","ST",37,"Chile",126,126]]
+};
+
+/* ============ data: names & formations ============ */
+var NAMEPOOL={
+ England:{f:["Jack","Harry","Oliver","George","Charlie","Mason","Callum","Reece","Jordan","Kieran","Lewis","Connor","Tyler","Aaron","Elliot","Nathan","Scott","Bradley","Joel","Dean"],
+  l:["Smith","Walker","Hughes","Bailey","Clarke","Wright","Barnes","Palmer","Doyle","Griffiths","Whitmore","Ashworth","Hollins","Cartwright","Bancroft","Mercer","Rowlands","Sutton","Thorne","Kendrick"]},
+ Spain:{f:["Pablo","Álvaro","Sergio","Iker","Adrián","Diego","Javier","Rubén","Marcos","Hugo","Carlos","Mario","Raúl","Aitor","Iñigo","Nacho","Bryan","Óscar","Víctor","Ander"],
+  l:["García","Martínez","López","Sánchez","Romero","Torres","Navarro","Iglesias","Ortega","Delgado","Vidal","Cabrera","Molina","Serrano","Bermúdez","Herrera","Aguilar","Rueda","Peralta","Cuesta"]},
+ Italy:{f:["Marco","Luca","Matteo","Lorenzo","Andrea","Davide","Simone","Federico","Alessio","Riccardo","Giacomo","Nicolò","Pietro","Salvatore","Tommaso","Emanuele","Dario","Fabio","Ciro","Stefano"],
+  l:["Rossi","Bianchi","Romano","Esposito","Ferrari","Marino","Greco","Bruno","Lombardi","Moretti","Conti","Ricci","Galli","Costa","Fontana","De Luca","Marchetti","Gentile","Vitale","Santoro"]},
+ Germany:{f:["Lukas","Jonas","Felix","Maximilian","Niklas","Tim","Leon","Julian","Moritz","Fabian","Kevin","Florian","Marcel","Sven","Jan","Tobias","Dominik","Robin","Marvin","Philipp"],
+  l:["Müller","Schmidt","Weber","Wagner","Becker","Hoffmann","Schäfer","Koch","Bauer","Richter","Klein","Wolf","Neumann","Zimmermann","Braun","Krüger","Hartmann","Lange","Werner","Krause"]},
+ France:{f:["Lucas","Enzo","Hugo","Nathan","Théo","Mathis","Antoine","Clément","Rayan","Maxime","Adrien","Baptiste","Yanis","Romain","Bilal","Noah","Evan","Alexis","Quentin","Jules"],
+  l:["Martin","Bernard","Dubois","Thomas","Robert","Richard","Petit","Durand","Leroy","Moreau","Simon","Laurent","Lefebvre","Michel","Garnier","Faure","Rousseau","Blanc","Guerin","Perrin"]},
+ Brazil:{f:["Gabriel","Lucas","Matheus","Rafael","Pedro","João","Bruno","Vinícius","Rodrigo","Felipe","Thiago","Diego","Caio","Murilo","Igor","Danilo","Renan","Vitor","Kauã","Enzo"],
+  l:["Silva","Santos","Oliveira","Souza","Lima","Pereira","Costa","Ribeiro","Almeida","Nascimento","Carvalho","Gomes","Martins","Rocha","Barbosa","Araújo","Teixeira","Correia","Cardoso","Moraes"]},
+ Argentina:{f:["Mateo","Santiago","Tomás","Joaquín","Facundo","Lautaro","Nicolás","Agustín","Franco","Gonzalo","Emiliano","Bruno","Valentín","Leandro","Ramiro","Thiago","Benjamín","Ignacio","Lucio","Máximo"],
+  l:["Gómez","Fernández","Díaz","Álvarez","Romero","Sosa","Torres","Benítez","Acosta","Medina","Herrera","Aguirre","Cabrera","Paz","Ríos","Ojeda","Vega","Luna","Castro","Molina"]},
+ Portugal:{f:["João","Diogo","Rúben","Tiago","Gonçalo","Miguel","André","Nuno","Pedro","Tomás","Rafael","Duarte","Afonso","Martim","Francisco","Vasco","Rodrigo","Lourenço","Guilherme","Salvador"],
+  l:["Ferreira","Pereira","Oliveira","Silva","Costa","Rodrigues","Martins","Sousa","Carvalho","Almeida","Lopes","Ribeiro","Pinto","Santos","Moreira","Nunes","Correia","Mendes","Teixeira","Cardoso"]},
+ Thailand:{f:["สมชาย","ธนกร","ณัฐพล","ปิยะ","วีระ","ชัยวัฒน์","กิตติศักดิ์","อนุชา","สุรชัย","ภาณุพงศ์","ศิริชัย","พีระพงษ์","อธิป","วีรภัทร","ธีรเดช","ปฐมพงศ์","นครินทร์","ยุทธนา","จักรพงษ์","สรศักดิ์"],
+  l:["ใจดี","ศรีสุข","วงศ์ทอง","แสงทอง","บุญมี","ทองคำ","รักไทย","ยอดเยี่ยม","เพชรรัตน์","อินทร์ทอง","มณีรัตน์","ชัยมงคล","สว่างศรี","พรหมมา","กิตติวงศ์","นาคทอง","สุขสวัสดิ์","พงษ์พันธ์","เรืองศรี","อารีย์วงศ์"]},
+ Netherlands:{f:["Daan","Sem","Lucas","Thijs","Bram","Ruben","Stijn","Jesse","Luuk","Teun","Milan","Finn","Joris","Koen","Nick","Wout","Sven","Bas","Rens","Tim"],
+  l:["de Jong","van Dijk","Bakker","Visser","Smit","Meijer","de Boer","Mulder","de Groot","Bos","Vos","Peters","Hendriks","van Leeuwen","Dekker","Brouwer","de Wit","Kok","Vermeer","van den Berg"]}
+};
+var NATIONS=Object.keys(NAMEPOOL);
+var FORMATIONS={
+ "4-3-3":[["GK",50,93],["LB",13,73],["CB",37,77],["CB",63,77],["RB",87,73],["CM",27,52],["DM",50,60],["CM",73,52],["LW",16,25],["ST",50,15],["RW",84,25]],
+ "4-2-3-1":[["GK",50,93],["LB",13,73],["CB",37,77],["CB",63,77],["RB",87,73],["DM",37,58],["DM",63,58],["LW",16,35],["AM",50,33],["RW",84,35],["ST",50,14]],
+ "4-4-2":[["GK",50,93],["LB",13,73],["CB",37,77],["CB",63,77],["RB",87,73],["LW",13,47],["CM",38,52],["CM",62,52],["RW",87,47],["ST",38,17],["ST",62,17]],
+ "3-5-2":[["GK",50,93],["CB",27,77],["CB",50,79],["CB",73,77],["LB",9,50],["CM",32,53],["DM",50,60],["CM",68,53],["RB",91,50],["ST",38,16],["ST",62,16]],
+ "5-3-2":[["GK",50,93],["LB",10,70],["CB",32,78],["CB",50,80],["CB",68,78],["RB",90,70],["CM",32,52],["DM",50,58],["CM",68,52],["ST",38,17],["ST",62,17]],
+ "4-1-4-1":[["GK",50,93],["LB",13,73],["CB",37,77],["CB",63,77],["RB",87,73],["DM",50,60],["LW",12,42],["CM",37,45],["CM",63,45],["RW",88,42],["ST",50,15]]
+};
+var PLAN=["GK","GK","CB","CB","CB","CB","LB","LB","RB","RB","DM","DM","CM","CM","CM","CM","AM","AM","LW","LW","RW","RW","ST","ST","ST"];
+var TRAITS=["ชอบยิงไกล","ชอบเลี้ยงตัดเข้าใน","เติมเกมรุก","ชอบอยู่หน้าประตู","ชอบอยู่ถูกที่ถูกเวลา","ชอบเข้าปะทะ","บุกตลอดเวลา","เล่นลูกตั้งเตะเก่ง","กัปตันโดยธรรมชาติ","เล่นเกมใหญ่ได้ดี","ฟื้นตัวเร็ว","อึดไม่หยุด"];
+
+/* ============ world ============ */
+function rr(teams){
+ var t=teams.slice();
+ if(t.length%2)t.push(null);
+ var n=t.length,out=[],r,i,tmp;
+ for(r=0;r<n-1;r++){
+  var pairs=[];
+  for(i=0;i<n/2;i++){var a=t[i],b=t[n-1-i];if(a&&b)pairs.push(r%2?[b,a]:[a,b]);}
+  out.push(pairs);
+  tmp=t.splice(1,1)[0];t.push(tmp);
+ }
+ return out;
+}
+function buildFixtures(leagues,start){
+ var fx=[],fid=0,i,j,r,rounds,a,b,d;
+ for(i=0;i<leagues.length;i++){
+  rounds=rr(leagues[i].clubIds);
+  var all=rounds.concat(rounds.map(function(rd){return rd.map(function(p){return [p[1],p[0]];});}));
+  for(r=0;r<all.length;r++){
+   d=addDays(start,r*7);
+   for(j=0;j<all[r].length;j++){a=all[r][j][0];b=all[r][j][1];
+    fx.push({id:"f"+(fid++),lg:leagues[i].id,date:d,home:a,away:b,played:false,hg:0,ag:0});}
+  }
+ }
+ fx.sort(function(x,y){return x.date<y.date?-1:x.date>y.date?1:0;});
+ return fx;
+}
+function autoXI(club,players){
+ var slots=FORMATIONS[club.formation]||FORMATIONS["4-3-3"];
+ var squad=Object.keys(players).filter(function(id){return players[id].club===club.id&&!players[id].inj;});
+ var used={},xi=[],i,j,best,bs,sc,f;
+ for(i=0;i<slots.length;i++){
+  best=null;bs=-1;
+  for(j=0;j<squad.length;j++){
+   var id=squad[j];if(used[id])continue;
+   var p=players[id];
+   f=p.pos===slots[i][0]?1:(p.alt.indexOf(slots[i][0])>=0?0.88:0.6);
+   sc=p.ca*f*(0.75+p.fit/400);
+   if(sc>bs){bs=sc;best=id;}
+  }
+  if(best){used[best]=1;xi.push(best);}else xi.push(null);
+ }
+ var rest=squad.filter(function(id){return !used[id];}).sort(function(x,y){return players[y].ca-players[x].ca;}).slice(0,7);
+ while(rest.length<7)rest.push(null);
+ club.lineup=xi;club.bench=rest;
+}
+function buildWorld(seed){
+ var r=mul(seed),clubs={},players={},byLg={pl:[],laliga:[]},i,j;
+ for(i=0;i<CLUBDATA.length;i++){
+  var c=CLUBDATA[i];
+  clubs[c[0]]={id:c[0],name:c[1],short:c[2],leagueId:c[3],country:c[4],colors:[c[5],c[6]],rep:c[7],stadium:c[8],cap:c[9],
+   balance:Math.round((c[7]*2.4-30)*10)/10,tb:Math.round((c[7]-55)*1.6),wb:Math.round((c[7]-50)*8),
+   board:60,fan:60,formation:"4-3-3",mentality:"สมดุล",lineup:[],bench:[]};
+  byLg[c[3]].push(c[0]);
+ }
+ for(i=0;i<LEAGUES.length;i++)LEAGUES[i].clubIds=byLg[LEAGUES[i].id];
+
+ for(i=0;i<CLUBDATA.length;i++){
+  var id=CLUBDATA[i][0],club=clubs[id],real=REAL[id]||[],n=0,namesUsed={};
+  (function(cid,cl){
+   function mk(name,pos,age,nation,ca,pa,isReal){
+    if(namesUsed[name])name=name+" II";
+    namesUsed[name]=1;
+    var pid=cid+"_"+(n++);
+    var alt=[];
+    if(Math.random()<0.5){
+     var pool=["CB","LB","RB","DM","CM","AM","LW","RW","ST"];
+     var m=pool[Math.floor(Math.random()*pool.length)];
+     if(m!==pos)alt.push(m);
+    }
+    players[pid]={id:pid,name:name,club:cid,nation:nation,pos:pos,alt:alt,age:age,
+     attrs:buildAttrs(name+pid,pos,ca),ca:Math.round(ca),pa:Math.round(Math.max(pa,ca)),
+     fit:ri(r,88,100),sharp:ri(r,60,92),morale:ri(r,55,85),form:[],inj:null,
+     wage:wageOf(ca,cl.rep,age),value:valueOf(ca,pa,age,cl.rep),
+     traits:Math.random()<0.3?[pick(r,TRAITS)]:[],real:!!isReal,
+     apps:0,goals:0,ratingSum:0};
+   }
+   for(j=0;j<real.length;j++){
+    var s=real[j];mk(s[0],s[1],s[2],s[3],s[4],s[5],true);
+   }
+   for(j=0;j<PLAN.length;j++){
+    var pos=PLAN[j],cnt=0,k;
+    var list=Object.keys(players);
+    for(k=0;k<list.length;k++)if(players[list[k]].club===cid&&players[list[k]].pos===pos)cnt++;
+    if(cnt>=PLAN.filter(function(x){return x===pos;}).length)continue;
+    var host=cl.country==="England"?"England":"Spain";
+    var nat=Math.random()<0.7?host:pick(r,NATIONS);
+    var age=ri(r,17,33);
+    var base=62+(cl.rep-40)*1.62,ca=base+(r()-0.5)*46;
+    if(age<=20)ca*=0.72;else if(age<=23)ca*=0.88;else if(age>=33)ca*=0.9;
+    ca=clamp(ca,35,190);
+    var gap=age<=21?ri(r,12,46):age<=25?ri(r,3,26):ri(r,0,8);
+    var pool2=NAMEPOOL[nat]||NAMEPOOL.England;
+    var nm=pick(r,pool2.f)+" "+pick(r,pool2.l);
+    mk(nm,pos,age,nat,ca,ca+gap,false);
+   }
+  })(id,club);
+  autoXI(club,players);
+ }
+ return {clubs:clubs,players:players,leagues:LEAGUES};
+}
+function computeTable(lg,fx){
+ var rows={},i;
+ for(i=0;i<lg.clubIds.length;i++)rows[lg.clubIds[i]]={clubId:lg.clubIds[i],p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};
+ for(i=0;i<fx.length;i++){
+  var f=fx[i];if(!f.played||f.lg!==lg.id)continue;
+  var h=rows[f.home],a=rows[f.away];if(!h||!a)continue;
+  h.p++;a.p++;h.gf+=f.hg;h.ga+=f.ag;a.gf+=f.ag;a.ga+=f.hg;
+  if(f.hg>f.ag){h.w++;h.pts+=3;a.l++;}
+  else if(f.hg<f.ag){a.w++;a.pts+=3;h.l++;}
+  else{h.d++;a.d++;h.pts++;a.pts++;}
+ }
+ return Object.keys(rows).map(function(k){return rows[k];}).sort(function(x,y){
+  return y.pts-x.pts||((y.gf-y.ga)-(x.gf-x.ga))||y.gf-x.gf;});
+}
+
+/* ============ strength & sim ============ */
+function strengthOf(club){
+ var ids=(club.lineup||[]).filter(Boolean);
+ var arr=ids.length?ids.map(function(i){return S.players[i];}).filter(Boolean)
+  :Object.keys(S.players).map(function(k){return S.players[k];})
+    .filter(function(p){return p.club===club.id&&!p.inj;})
+    .sort(function(a,b){return b.ca-a.ca;}).slice(0,11);
+ if(!arr.length)return {d:10,m:10,a:10,avg:55};
+ var d=0,m=0,a=0,i,p,A,fit;
+ for(i=0;i<arr.length;i++){
+  p=arr[i];A=p.attrs;fit=0.75+p.fit/400;
+  d+=(A.tackling+A.marking+A.positioning+A.strength*0.6+A.decisions*0.5)/4.1*fit;
+  m+=(A.passing+A.vision*0.8+A.teamwork*0.7+A.decisions*0.6+A.stamina*0.5)/3.6*fit;
+  a+=(A.finishing+A.dribbling*0.8+A.pace*0.6+A.composure*0.5+A.firstTouch*0.6)/3.5*fit;
+ }
+ var n=arr.length;
+ return {d:d/n,m:m/n,a:a/n,avg:arr.reduce(function(s,p){return s+p.ca;},0)/n};
+}
+function poisson(r,lam){var L=Math.exp(-lam),k=0,p=1;do{k++;p*=r();}while(p>L);return Math.max(0,k-1);}
+function quickSim(homeId,awayId,seed){
+ var r=mul(seed);
+ var sh=strengthOf(S.clubs[homeId]),sa=strengthOf(S.clubs[awayId]);
+ var hq=(sh.d*0.5+sh.m*0.3+sh.a*0.2)+6,aq=(sa.d*0.5+sa.m*0.3+sa.a*0.2);
+ var lh=clamp(1.35*Math.pow(hq/(aq+1),2.6),0.2,4.4);
+ var la=clamp(1.15*Math.pow(aq/(hq+1),2.6),0.15,4.2);
+ return [poisson(r,lh),poisson(r,la)];
+}
+
+/* ============ state ============ */
+var S=null,M=null,TICK=null;
+var KEY="fmn27";
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify({S:S,ver:1}));}catch(e){}
+}
+function loadSave(){
+ try{
+  var raw=localStorage.getItem(KEY);
+  if(!raw)return null;
+  var o=JSON.parse(raw);
+  if(!o||!o.S||!o.S.manager)return null;
+  return o.S;
+ }catch(e){return null;}
+}
+
+/* ============ game flow ============ */
+function newGame(clubId,info){
+ var seed=Math.floor(Math.random()*1e9);
+ var w=buildWorld(seed);
+ var start="2026-08-15";
+ var fx=buildFixtures(w.leagues,start);
+ var repBase={"ไม่เคยเล่นอาชีพ":20,"นักเตะสมัครเล่น":30,"นักเตะลีกล่าง":42,"นักเตะลีกสูงสุด":58,"ทีมชาติ":72}[info.bg]||30;
+ var licAdd={"ไม่มี":0,C:6,B:12,A:20,Pro:30}[info.lic]||0;
+ S={
+  manager:{first:info.first,last:info.last,nation:"Thailand",age:info.age,bg:info.bg,lic:info.lic,
+   rep:repBase+licAdd,style:info.style,trophies:[]},
+  clubs:w.clubs,players:w.players,leagues:w.leagues,fixtures:fx,
+  myClub:clubId,date:start,season:2026,screen:"hub",
+  msgs:[{t:"board",d:start,title:"ยินดีต้อนรับสู่ "+w.clubs[clubId].name,
+   body:"บอร์ดบริหารยินดีต้อนรับคุณเข้าสู่สโมสร\n\nเป้าหมายฤดูกาลนี้: จบครึ่งบนของตาราง\n\nขอให้โชคดี"}] 
+ };
+ save();render();
+}
+function nextFixture(){
+ if(!S)return null;
+ var my=S.myClub,arr=S.fixtures.filter(function(f){return !f.played&&(f.home===my||f.away===my);});
+ arr.sort(function(a,b){return a.date<b.date?-1:1;});
+ return arr[0]||null;
+}
+function startMatch(){
+ var fx=nextFixture();
+ if(!fx){newSeason();return;}
+ S.screen="match";
+ M={fx:fx,min:0,hg:0,ag:0,ev:[],done:false,ht:false,htDone:false,
+  st:{pos:[0,0],sh:[0,0],ot:[0,0],xg:[0,0],foul:[0,0]},rat:{},speed:1,paused:false,tab:"ev"};
+ var ids=S.clubs[fx.home].lineup.concat(S.clubs[fx.away].lineup).filter(Boolean);
+ ids.forEach(function(id){M.rat[id]=6.5;});
+ M.ev.push({m:0,t:"ko",x:"🟢 เริ่มการแข่งขัน! "+S.clubs[fx.home].name+" พบ "+S.clubs[fx.away].name});
+ render();startTick();
+}
+function startTick(){
+ clearInterval(TICK);
+ TICK=setInterval(function(){
+  if(!M||M.done||M.ht||M.paused){return;}
+  for(var i=0;i<M.speed;i++){if(!M.done&&!M.ht)simMin();}
+  render();
+ },300);
+}
+function score(){return S.clubs[M.fx.home].short+" "+M.hg+" - "+M.ag+" "+S.clubs[M.fx.away].short;}
+function bump(id,d){if(M.rat[id]==null)return;M.rat[id]=clamp(M.rat[id]+d,3,10);}
+function pickShooter(home){
+ var club=home?S.clubs[M.fx.home]:S.clubs[M.fx.away];
+ var ids=club.lineup.filter(Boolean),w=[],total=0,i,p;
+ for(i=0;i<ids.length;i++){
+  p=S.players[ids[i]];if(!p||p.pos==="GK")continue;
+  var x=p.attrs.finishing*0.5+p.attrs.dribbling*0.2+p.attrs.pace*0.2+(p.pos==="ST"?6:p.pos==="LW"||p.pos==="RW"?4:p.pos==="AM"?3:0);
+  w.push([ids[i],Math.max(1,x)]);total+=w[total===0?0:total].length?0:0;
+ }
+ if(!w.length)return null;
+ total=0;for(i=0;i<w.length;i++)total+=w[i][1];
+ var roll=Math.random()*total;
+ for(i=0;i<w.length;i++){roll-=w[i][1];if(roll<=0)return w[i][0];}
+ return w[w.length-1][0];
+}
+function takeShot(home){
+ var si=home?0:1;M.st.sh[si]++;
+ var sid=pickShooter(home);if(!sid)return;
+ var p=S.players[sid];
+ var gkClub=home?S.clubs[M.fx.away]:S.clubs[M.fx.home];
+ var gkId=null,i;
+ for(i=0;i<gkClub.lineup.length;i++){var q=gkClub.lineup[i];if(q&&S.players[q]&&S.players[q].pos==="GK"){gkId=q;break;}}
+ var gkQ=gkId?(S.players[gkId].attrs.gk+8)/2:11;
+ var onT=clamp(0.42+(p.attrs.finishing-gkQ*0.5)/55,0.2,0.68);
+ var clubName=home?S.clubs[M.fx.home].short:S.clubs[M.fx.away].short;
+ if(Math.random()>onT){
+  M.st.xg[si]+=0.05;bump(sid,-0.04);
+  M.ev.push({m:M.min,t:"miss",x:"😖 "+p.name+" ยิงออกไปข้างเสา น่าเสียดาย ("+clubName+")"});
+  return;
+ }
+ M.st.ot[si]++;M.st.xg[si]+=0.32;
+ var pg=clamp(0.31+(p.attrs.finishing-gkQ)/60,0.06,0.58);
+ if(Math.random()<pg){
+  if(home)M.hg++;else M.ag++;
+  bump(sid,1.15);if(gkId)bump(gkId,-0.2);
+  M.ev.push({m:M.min,t:"goal",x:"⚽ ประตู! "+p.name+" ซัดเข้าไปอย่างสวยงาม ("+clubName+")"});
+ }else{
+  bump(sid,0.06);if(gkId)bump(gkId,0.14);
+  M.ev.push({m:M.min,t:"save",x:"🧤 "+p.name+" ยิงได้เต็มที่ แต่ผู้รักษาประตูเซฟไว้ได้ ("+clubName+")"});
+ }
+}
+function simMin(){
+ if(!M||M.done)return;
+ if(M.min===45&&!M.htDone){M.htDone=true;M.ht=true;M.ev.push({m:45,t:"ht",x:"⏸️ หมดครึ่งแรก "+score()});return;}
+ if(M.min>=90){M.done=true;M.ev.push({m:90,t:"ft",x:"🔚 จบเกม "+score()});clearInterval(TICK);return;}
+ M.min++;
+ var hs=strengthOf(S.clubs[M.fx.home]),as=strengthOf(S.clubs[M.fx.away]);
+ var hw=hs.m*1.06,aw=as.m;
+ var home=Math.random()<hw/(hw+aw);
+ var atk=home?hs.a:as.a,def=home?as.d:hs.d;
+ var edge=(atk-def)/20;
+ M.st.pos[home?0:1]++;
+ if(Math.random()<clamp(0.2*(1+edge*0.55),0.04,0.4))takeShot(home);
+ if(Math.random()<0.012){
+  M.st.foul[home?1:0]++;
+  if(Math.random()<0.12){
+   var ids=(home?S.clubs[M.fx.away]:S.clubs[M.fx.home]).lineup.filter(Boolean);
+   if(ids.length){
+    var vid=ids[Math.floor(Math.random()*ids.length)];
+    var vp=S.players[vid];
+    if(vp)M.ev.push({m:M.min,t:"card",x:"🟨 ใบเหลือง! "+vp.name+" เข้าปะทะหนักเกินไป"});
+   }
+  }
+ }
+ if(Math.random()<0.0015){
+  var club=home?S.clubs[M.fx.home]:S.clubs[M.fx.away];
+  var ids2=club.lineup.filter(Boolean);
+  if(ids2.length){
+   var pid2=ids2[Math.floor(Math.random()*ids2.length)];
+   var pl=S.players[pid2];
+   if(pl&&!pl.inj){
+    var roll=Math.random();
+    var type=roll<0.6?"light":roll<0.9?"moderate":"severe";
+    var days=type==="light"?ri(Math.random,3,8):type==="moderate"?ri(Math.random,18,42):ri(Math.random,90,260);
+    pl.inj={d:days,lbl:type==="light"?"บาดเจ็บเล็กน้อย":type==="moderate"?"บาดเจ็บปานกลาง":"บาดเจ็บหนัก"};
+    M.ev.push({m:M.min,t:"inj",x:"🚑 "+pl.name+" บาดเจ็บ ต้องออกจากเกม ("+pl.inj.lbl+")"});
+   }
+  }
+ }
+}
+function commitMatch(){
+ if(!M)return;
+ var fx=M.fx,my=S.myClub,isHome=fx.home===my;
+ var myG=isHome?M.hg:M.ag,oppG=isHome?M.ag:M.hg;
+ var res=myG>oppG?"win":myG===oppG?"draw":"loss";
+ var i,p;
+ for(i=0;i<S.fixtures.length;i++){
+  if(S.fixtures[i].id===fx.id){S.fixtures[i].played=true;S.fixtures[i].hg=M.hg;S.fixtures[i].ag=M.ag;}
+ }
+ var club=S.clubs[my],xi=club.lineup.filter(Boolean);
+ for(i=0;i<xi.length;i++){
+  p=S.players[xi[i]];if(!p)continue;
+  var rt=M.rat[p.id]||6.5;
+  p.apps++;p.ratingSum+=rt;p.form.push(rt);if(p.form.length>5)p.form.shift();
+  p.fit=clamp(p.fit-(0.6+(20-p.attrs.stamina)*0.045),15,100);
+  p.sharp=clamp(p.sharp+8,0,100);
+  p.morale=clamp(p.morale+(res==="win"?6:res==="draw"?1:-5),0,100);
+  if(p.pa>p.ca&&Math.random()<0.35)p.ca=Math.min(p.pa,p.ca+1);
+ }
+ for(i=0;i<M.ev.length;i++){
+  if(M.ev[i].t==="goal"){
+   var scorerName=M.ev[i].x;
+   // หาผู้ทำประตูจากชื่อ
+   var all=Object.keys(S.players);
+   for(var k=0;k<all.length;k++){
+    var pp=S.players[all[k]];
+    if(pp.club===my&&scorerName.indexOf(pp.name)>=0){pp.goals++;}
+   }
+  }
+ }
+ club.fan=clamp(club.fan+(res==="win"?4:res==="draw"?0:-4),0,100);
+ club.board=clamp(club.board+(res==="win"?3:res==="draw"?0:-3),0,100);
+ // แข่งนัดอื่นวันเดียวกัน
+ var others=S.fixtures.filter(function(f){return !f.played&&f.date===fx.date&&f.id!==fx.id;});
+ for(i=0;i<others.length;i++){
+  var o=others[i];var sc=quickSim(o.home,o.away,fnv(o.id+o.date));
+  o.played=true;o.hg=sc[0];o.ag=sc[1];
+ }
+ var title=res==="win"?"ชนะ!":res==="draw"?"เสมอ":"พ่ายแพ้";
+ S.msgs.unshift({t:"result",d:fx.date,title:title+" "+S.clubs[fx.home].short+" "+M.hg+"-"+M.ag+" "+S.clubs[fx.away].short,
+  body:S.clubs[fx.home].name+" "+M.hg+" - "+M.ag+" "+S.clubs[fx.away].name});
+ // ฟื้นฟูรายวัน
+ var allIds=Object.keys(S.players);
+ for(i=0;i<allIds.length;i++){
+  p=S.players[allIds[i]];
+  p.fit=clamp(p.fit+6+p.attrs.stamina*0.28,0,100);
+  if(p.inj){p.inj.d--;if(p.inj.d<=0)p.inj=null;}
+  p.sharp=clamp(p.sharp-0.5,0,100);
+ }
+ S.date=addDays(fx.date,1);
+ autoXI(club,S.players);
+ S.screen="hub";M=null;clearInterval(TICK);
+ save();render();
+}
+function newSeason(){
+ var i,k,all=Object.keys(S.players);
+ for(i=0;i<all.length;i++){
+  var p=S.players[all[i]];
+  p.age++;p.fit=88;p.sharp=55;p.form=[];
+  p.apps=0;p.goals=0;p.ratingSum=0;p.inj=null;
+ }
+ S.season++;
+ S.date=S.season+"-08-15";
+ S.fixtures=buildFixtures(S.leagues,S.date);
+ var ids=Object.keys(S.clubs);
+ for(i=0;i<ids.length;i++)autoXI(S.clubs[ids[i]],S.players);
+ S.msgs.unshift({t:"news",d:S.date,title:"เปิดฤดูกาล "+S.season+"/"+(S.season+1),
+  body:"ฤดูกาลใหม่เริ่มต้นขึ้น นักเตะทุกคนอายุเพิ่มขึ้นหนึ่งปี"});
+ S.screen="hub";save();render();
+}
+
+/* ============ UI helpers ============ */
+function starStr(v){
+ var f=Math.floor(v),half=v-f>=0.5,o="";
+ for(var i=0;i<f;i++)o+='<span style="color:#f2c018">★</span>';
+ if(half)o+='<span style="color:#f2c018">⯨</span>';
+ var rest=5-f-(half?1:0);
+ for(i=0;i<rest;i++)o+='<span style="color:#22304d">★</span>';
+ return '<span style="font-size:10px;letter-spacing:-1px">'+o+'</span>';
+}
+function posChip(pos){
+ var c={GK:"#f59e0b",CB:"#38bdf8",LB:"#38bdf8",RB:"#38bdf8",DM:"#34d399",CM:"#34d399",AM:"#34d399",LW:"#e879f9",RW:"#e879f9",ST:"#fb7185"}[pos]||"#8ba0c4";
+ return '<span class="chip" style="background:'+c+'22;color:'+c+'">'+pos+'</span>';
+}
+function barColor(v){return v>=16?"#22c55e":v>=12?"#84cc16":v>=8?"#f2c018":"#ef4444";}
+function statBar(label,val){
+ var c=barColor(val);
+ return '<div style="display:flex;align-items:center;gap:8px;padding:3px 0">'+
+  '<div style="width:96px;font-size:11px;color:#8ba0c4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+label+'</div>'+
+  '<div class="pbar" style="flex:1"><i style="width:'+(val/20*100)+'%;background:'+c+'"></i></div>'+
+  '<div style="width:20px;text-align:right;font-size:11px;font-weight:700;color:'+c+'">'+val+'</div></div>';
+}
+function fitColor(v){return v>=85?"#22c55e":v>=65?"#f2c018":"#ef4444";}
+
+/* ============ screens ============ */
+var OB={first:"นคร",last:"รงค์",age:36,bg:"นักเตะลีกล่าง",lic:"B",style:"ครองบอล",tab:"pl",step:0};
+function repOf(bg,lic){
+ var b={"ไม่เคยเล่นอาชีพ":20,"นักเตะสมัครเล่น":30,"นักเตะลีกล่าง":42,"นักเตะลีกสูงสุด":58,"ทีมชาติ":72}[bg]||30;
+ var l={"ไม่มี":0,C:6,B:12,A:20,Pro:30}[lic]||0;
+ return b+l;
+}
+function onboardHTML(){
+ var rep=repOf(OB.bg,OB.lic);
+ var clubs=CLUBDATA.filter(function(c){return c[3]===OB.tab;});
+ var bgOpts=["ไม่เคยเล่นอาชีพ","นักเตะสมัครเล่น","นักเตะลีกล่าง","นักเตะลีกสูงสุด","ทีมชาติ"];
+ var licOpts=["ไม่มี","C","B","A","Pro"];
+ var h='<div class="wrap" style="max-width:720px">'+
+ '<div style="text-align:center;margin:8px 0 18px">'+
+ '<div style="font-size:11px;letter-spacing:.3em;color:#ff4d84;font-weight:900">FOOTBALL MANAGER</div>'+
+ '<div style="font-size:26px;font-weight:900;margin-top:2px">NANGRONG <span style="color:#ff4d84">27</span></div></div>';
+
+ if(OB.step===0){
+  h+='<div class="card" style="padding:16px">'+
+   '<div style="font-weight:800;margin-bottom:12px">ข้อมูลผู้จัดการ</div>'+
+   '<div style="display:grid;gap:10px">'+
+   '<label><div class="lbl" style="margin-bottom:5px">ชื่อ</div><input id="f1" value="'+esc(OB.first)+'"></label>'+
+   '<label><div class="lbl" style="margin-bottom:5px">นามสกุล</div><input id="f2" value="'+esc(OB.last)+'"></label>'+
+   '<label><div class="lbl" style="margin-bottom:5px">อายุ: '+OB.age+' ปี</div><input type="range" min="25" max="65" value="'+OB.age+'" oninput="obAge(this.value)" style="padding:0"></label>'+
+   '<label><div class="lbl" style="margin-bottom:5px">ประวัติการเล่นฟุตบอล</div><select onchange="obSet(\'bg\',this.value)">'+
+   bgOpts.map(function(o){return '<option'+(o===OB.bg?' selected':'')+'>'+o+'</option>';}).join('')+'</select></label>'+
+   '<label><div class="lbl" style="margin-bottom:5px">ใบอนุญาตโค้ช</div><select onchange="obSet(\'lic\',this.value)">'+
+   licOpts.map(function(o){return '<option'+(o===OB.lic?' selected':'')+'>'+o+'</option>';}).join('')+'</select></label>'+
+   '<label><div class="lbl" style="margin-bottom:5px">สไตล์การคุมทีม</div><select onchange="obSet(\'style\',this.value)">'+
+   ["บุกเต็มที่","ครองบอล","สวนกลับ","ตั้งรับ"].map(function(o){return '<option'+(o===OB.style?' selected':'')+'>'+o+'</option>';}).join('')+'</select></label>'+
+   '<div class="card2" style="padding:10px;font-size:12px;color:#8ba0c4">ความน่าเชื่อถือ: <b style="color:#fff">'+rep+'</b> — ยิ่งสูงยิ่งได้งานกับทีมใหญ่</div>'+
+   '<button class="btn b1" onclick="obNext()">ถัดไป →</button></div></div>';
+ }else{
+  h+='<div class="card" style="padding:14px;margin-bottom:10px">'+
+   '<div style="display:flex;justify-content:space-between;align-items:center">'+
+   '<div style="font-weight:800">เลือกสโมสร</div>'+
+   '<span class="chip" style="background:#1b2540;color:#8ba0c4">ชื่อเสียง '+rep+'</span></div>'+
+   '<div style="display:flex;gap:6px;margin-top:10px">'+
+   '<button onclick="obTab(\'pl\')" class="btn" style="flex:1;background:'+(OB.tab==="pl"?"rgba(224,35,95,.15)":"#141c31")+';border:1px solid '+(OB.tab==="pl"?"#e0235f":"#22304d")+';font-size:12px">Premier League</button>'+
+   '<button onclick="obTab(\'laliga\')" class="btn" style="flex:1;background:'+(OB.tab==="laliga"?"rgba(224,35,95,.15)":"#141c31")+';border:1px solid '+(OB.tab==="laliga"?"#e0235f":"#22304d")+';font-size:12px">La Liga</button></div></div>';
+
+  h+='<div style="display:grid;gap:6px">';
+  clubs.forEach(function(c){
+   var ok=c[7]<=rep+6;
+   h+='<button '+(ok?'onclick="obStart(\''+c[0]+'\')"':'disabled')+' class="card" style="padding:10px;display:flex;align-items:center;gap:10px;text-align:left;opacity:'+(ok?1:0.4)+'">'+
+    '<span style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,'+c[5]+','+c[6]+');display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;flex:none">'+c[2]+'</span>'+
+    '<span style="flex:1;min-width:0"><span style="display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+c[1]+'</span>'+
+    '<span style="display:block;font-size:10px;color:#5d7096">'+c[8]+' · '+c[9].toLocaleString()+' ที่นั่ง</span></span>'+
+    '<span style="font-size:11px;color:#8ba0c4;flex:none">ชื่อเสียง '+c[7]+'</span></button>';
+  });
+  h+='</div><button class="btn b2" style="width:100%;margin-top:10px" onclick="obBack()">← ย้อนกลับ</button>';
+ }
+ h+='</div>';
+ return h;
+}
+function obSet(k,v){OB[k]=v;render();}
+function obAge(v){OB.age=+v;render();}
+function obTab(t){OB.tab=t;render();}
+function obNext(){
+ var a=document.getElementById("f1"),b=document.getElementById("f2");
+ if(a)OB.first=a.value||"ผู้จัดการ";
+ if(b)OB.last=b.value||"";
+ OB.step=1;render();
+}
+function obBack(){OB.step=0;render();}
+function obStart(clubId){newGame(clubId,OB);}
+
+/* ---- layout ---- */
+function layout(inner){
+ var club=S.clubs[S.myClub];
+ var unread=S.msgs.filter(function(m){return !m.read;}).length;
+ var nav=[["hub","หน้าแรก","🏠"],["squad","ทีม","👥"],["tactics","แทคติก","📋"],["table","ตาราง","🏆"],["inbox","กล่อง","✉️"]];
+ var h='<div class="hdr"><div style="display:flex;align-items:center;gap:8px;padding:8px 12px">'+
+  '<span style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,'+club.colors[0]+','+club.colors[1]+');display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;flex:none">'+club.short+'</span>'+
+  '<span style="flex:1;min-width:0"><span style="display:block;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(club.name)+'</span>'+
+  '<span style="display:block;font-size:10px;color:#5d7096">'+esc(S.manager.first)+' '+esc(S.manager.last)+' · '+fmt(S.date)+'</span></span>'+
+  '<button onclick="go(\'club\')" class="chip" style="background:#141c31;border:1px solid #22304d;color:#8ba0c4">'+money(club.balance)+'</button>'+
+  '<button onclick="go(\'inbox\')" style="position:relative;width:34px;height:34px;border-radius:9px;background:#141c31;border:1px solid #22304d">✉️'+
+  (unread?'<span style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#e0235f;color:#fff;font-size:9px;font-weight:900;display:grid;place-items:center;padding:0 3px">'+unread+'</span>':'')+
+  '</button></div></div>'+
+  '<div class="wrap">'+inner+'</div>'+
+  '<div class="nav">'+
+  nav.map(function(n){
+   var on=S.screen===n[0]||(S.screen==="player"&&n[0]==="squad");
+   return '<button class="'+(on?"on":"")+'" onclick="go(\''+n[0]+'\')"><span>'+n[2]+'</span><span>'+n[1]+'</span></button>';
+  }).join('')+'</div>';
+ return h;
+}
+function go(s){S.screen=s;if(s!=="match"){clearInterval(TICK);M=null;}save();render();}
+
+/* ---- hub ---- */
+function hubHTML(){
+ var my=S.myClub,club=S.clubs[my],fx=nextFixture();
+ var lg=S.leagues.filter(function(l){return l.id===club.leagueId;})[0];
+ var table=computeTable(lg,S.fixtures);
+ var pos=table.findIndex(function(r){return r.clubId===my;})+1;
+ var row=table.filter(function(r){return r.clubId===my;})[0]||{pts:0};
+ var h='<div class="card" style="padding:14px;position:relative;overflow:hidden;margin-bottom:10px">';
+ if(fx){
+  var opp=S.clubs[fx.home===my?fx.away:fx.home];
+  h+='<div class="lbl" style="margin-bottom:8px">นัดถัดไป · '+fmt(fx.date)+'</div>'+
+   '<div style="display:flex;align-items:center;gap:10px">'+
+   '<div style="flex:1;display:flex;align-items:center;gap:8px"><span style="width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,'+club.colors[0]+','+club.colors[1]+');display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff">'+club.short+'</span>'+
+   '<span style="font-size:13px;font-weight:700">'+esc(club.name)+'</span></div>'+
+   '<div style="text-align:center;font-size:10px;color:#5d7096">VS<br>'+(fx.home===my?"เหย้า":"เยือน")+'</div>'+
+   '<div style="flex:1;display:flex;align-items:center;gap:8px;justify-content:flex-end;text-align:right"><span style="font-size:13px;font-weight:700">'+esc(opp.name)+'</span>'+
+   '<span style="width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,'+opp.colors[0]+','+opp.colors[1]+');display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff">'+opp.short+'</span></div></div>'+
+   '<button class="btn b1" style="width:100%;margin-top:14px" onclick="startMatch()">ไปต่อ →</button>';
+ }else{
+  h+='<div class="lbl">ไม่มีนัดเหลือในฤดูกาลนี้</div><button class="btn b1" style="width:100%;margin-top:10px" onclick="newSeason()">เริ่มฤดูกาลใหม่</button>';
+ }
+ h+='</div>';
+ h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">'+
+  '<div class="card2" style="padding:10px"><div class="lbl">อันดับ</div><div style="font-size:17px;font-weight:900">'+(pos?"#"+pos:"-")+'</div></div>'+
+  '<div class="card2" style="padding:10px"><div class="lbl">แต้ม</div><div style="font-size:17px;font-weight:900">'+row.pts+'</div></div>'+
+  '<div class="card2" style="padding:10px"><div class="lbl">ฤดูกาล</div><div style="font-size:17px;font-weight:900">'+S.season+'/'+String(S.season+1).slice(2)+'</div></div></div>';
+
+ h+='<div class="card" style="padding:12px;margin-bottom:10px"><div class="lbl" style="margin-bottom:8px">ตารางคะแนน</div>';
+ table.slice(0,6).forEach(function(r,i){
+  var c=S.clubs[r.clubId];
+  h+='<div style="display:flex;align-items:center;gap:8px;padding:3px 4px;border-radius:6px;'+(r.clubId===my?'background:rgba(224,35,95,.14)':'')+'">'+
+   '<span style="width:14px;font-size:10px;color:#5d7096">'+(i+1)+'</span>'+
+   '<span style="width:28px;font-size:10px;font-weight:700;color:#8ba0c4">'+c.short+'</span>'+
+   '<span style="flex:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.name)+'</span>'+
+   '<span style="font-size:11px;font-weight:700">'+r.pts+'</span></div>';
+ });
+ h+='<button onclick="go(\'table\')" style="width:100%;margin-top:8px;font-size:11px;color:#5aa2ff">ตารางเต็ม →</button></div>';
+ return h;
+}
+
+/* ---- squad ---- */
+function squadHTML(){
+ var my=S.myClub,club=S.clubs[my];
+ var arr=Object.keys(S.players).map(function(k){return S.players[k];}).filter(function(p){return p.club===my;});
+ var order={GK:0,CB:1,LB:2,RB:3,DM:4,CM:5,AM:6,LW:7,RW:8,ST:9};
+ arr.sort(function(a,b){return (order[a.pos]-order[b.pos])||(b.ca-a.ca);});
+ var totalWage=arr.reduce(function(s,p){return s+p.wage;},0);
+ var h='<div class="card" style="padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">'+
+  '<div><div class="lbl">รายชื่อนักเตะ</div><div style="font-size:15px;font-weight:800">'+esc(club.name)+'</div></div>'+
+  '<div style="text-align:right"><div class="lbl">ค่าเหนื่อย/สัปดาห์</div><div style="font-size:13px;font-weight:800">'+money(totalWage)+'</div></div></div>';
+ h+='<div style="display:grid;gap:6px">';
+ arr.forEach(function(p){
+  var avg=p.form.length?(p.form.reduce(function(s,v){return s+v;},0)/p.form.length):0;
+  h+='<button onclick="openPlayer(\''+p.id+'\')" class="card" style="padding:9px;display:flex;align-items:center;gap:10px;text-align:left">'+
+   posChip(p.pos)+
+   '<span style="flex:1;min-width:0"><span style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.name)+'</span>'+
+   (p.real?'<span class="chip" style="background:rgba(43,127,255,.18);color:#5aa2ff;font-size:9px">จริง</span>':'')+'</span>'+
+   '<span style="display:flex;align-items:center;gap:8px;margin-top:2px"><span style="font-size:10px;color:#5d7096">'+p.age+' ปี · '+p.nation+'</span>'+starStr(stars(p.ca,club.rep))+
+   (p.inj?'<span style="font-size:10px;color:#ef4444">🚑'+p.inj.d+'วัน</span>':'')+'</span></span>'+
+   '<span style="display:flex;align-items:center;gap:8px;flex:none">'+
+   (avg?'<span style="font-size:11px;color:#8ba0c4">'+avg.toFixed(1)+'</span>':'')+
+   '<span style="width:7px;height:7px;border-radius:50%;background:'+(p.morale>=75?"#22c55e":p.morale>=55?"#f2c018":"#ef4444")+'"></span>'+
+   '<span style="font-size:11px;font-weight:700;color:'+fitColor(p.fit)+'">'+Math.round(p.fit)+'%</span></span></button>';
+ });
+ h+='</div>';
+ return h;
+}
+function openPlayer(id){S.sel=id;S.screen="player";save();render();}
+
+/* ---- player ---- */
+function playerHTML(){
+ var p=S.players[S.sel];
+ if(!p)return '<div style="padding:40px;text-align:center;color:#8ba0c4">ไม่พบนักเตะ</div>';
+ var club=S.clubs[p.club];
+ var avg=p.form.length?(p.form.reduce(function(s,v){return s+v;},0)/p.form.length):0;
+ var h='<button onclick="go(\'squad\')" style="font-size:12px;color:#5aa2ff;margin-bottom:10px">← กลับไปทีม</button>';
+ h+='<div class="card" style="padding:14px;margin-bottom:10px">'+
+  '<div style="display:flex;gap:12px">'+
+  '<span style="width:54px;height:54px;border-radius:13px;background:linear-gradient(135deg,'+club.colors[0]+','+club.colors[1]+');display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;flex:none">'+p.name.split(" ").map(function(x){return x[0]||"";}).join("").slice(0,3)+'</span>'+
+  '<span style="flex:1;min-width:0"><span style="display:block;font-size:17px;font-weight:900">'+esc(p.name)+'</span>'+
+  '<span style="display:block;font-size:11px;color:#8ba0c4;margin-top:2px">'+posChip(p.pos)+' '+p.age+' ปี · '+p.nation+'</span>'+
+  '<span style="display:flex;gap:12px;margin-top:6px"><span style="font-size:10px;color:#5d7096">CA '+starStr(stars(p.ca,club.rep))+'</span>'+
+  '<span style="font-size:10px;color:#5d7096">PA '+starStr(stars(p.pa,club.rep))+'</span></span></span></div>'+
+  '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px">'+
+  kv("ฟิต",Math.round(p.fit)+"%")+kv("ฟอร์ม",avg?avg.toFixed(2):"-")+kv("ลงเล่น",p.apps)+kv("ประตู",p.goals)+
+  '</div></div>';
+
+ var groups=[["เทคนิค",["finishing","passing","crossing","dribbling","firstTouch","heading","tackling","marking"]],
+  ["จิตใจ",["decisions","positioning","vision","composure","teamwork"]],
+  ["ร่างกาย",["pace","acceleration","stamina","strength"]]];
+ if(p.pos==="GK")groups.push(["ผู้รักษาประตู",["gk"]]);
+ h+='<div class="two">';
+ groups.forEach(function(g){
+  h+='<div class="card" style="padding:12px;margin-bottom:10px"><div class="lbl" style="margin-bottom:6px">'+g[0]+'</div>'+
+   g[1].map(function(k){return statBar(AL[k],p.attrs[k]);}).join("")+'</div>';
+ });
+ h+='<div class="card" style="padding:12px;margin-bottom:10px"><div class="lbl" style="margin-bottom:6px">สัญญา</div>'+
+  row("ค่าเหนื่อย/สัปดาห์",money(p.wage))+row("มูลค่า",money(p.value))+
+  row("ส่วนสูง/น้ำหนัก","-" )+row("เท้าถนัด","-" )+
+  (p.traits.length?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+p.traits.map(function(t){return '<span class="chip" style="background:rgba(124,58,237,.25);color:#c4b5fd">'+t+'</span>';}).join("")+'</div>':'')+
+  (p.inj?'<div style="margin-top:8px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);border-radius:9px;padding:8px;font-size:12px;color:#fca5a5">🚑 '+p.inj.lbl+' · พักอีก '+p.inj.d+' วัน</div>':'')+
+  '</div></div>';
+ return h;
+}
+function kv(l,v){return '<div class="card2" style="padding:6px"><div style="font-size:9px;color:#5d7096">'+l+'</div><div style="font-size:12.5px;font-weight:800;margin-top:1px">'+v+'</div></div>';}
+function row(l,r){return '<div class="row"><span style="font-size:12px;color:#8ba0c4">'+l+'</span><span style="font-size:12px;font-weight:600">'+r+'</span></div>';}
+
+/* ---- tactics ---- */
+var PICK=null;
+function tacticsHTML(){
+ var my=S.myClub,club=S.clubs[my],slots=FORMATIONS[club.formation];
+ var h='<div class="card" style="padding:12px;margin-bottom:10px">'+
+  '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'+
+  '<span class="lbl">แผนการเล่น</span>'+
+  '<button onclick="autoPick()" class="chip" style="background:rgba(43,127,255,.2);color:#5aa2ff">จัดอัตโนมัติ</button></div>'+
+  '<div style="display:flex;flex-wrap:wrap;gap:6px">';
+ Object.keys(FORMATIONS).forEach(function(f){
+  h+='<button onclick="setFormation(\''+f+'\')" class="btn" style="padding:7px 11px;font-size:11.5px;background:'+(club.formation===f?"rgba(224,35,95,.15)":"#141c31")+';border:1px solid '+(club.formation===f?"#e0235f":"#22304d")+'">'+f+'</button>';
+ });
+ h+='</div></div>';
+
+ h+='<div class="card" style="padding:8px;margin-bottom:10px"><div class="pitch">';
+ h+='<div style="position:absolute;left:50%;top:0;transform:translateX(-50%);width:40%;height:14%;border:1px solid rgba(255,255,255,.18);border-top:0"></div>';
+ h+='<div style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:40%;height:14%;border:1px solid rgba(255,255,255,.18);border-bottom:0"></div>';
+ h+='<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.14)"></div>';
+ slots.forEach(function(s,i){
+  var pid=club.lineup[i],p=pid?S.players[pid]:null;
+  var lbl=p?(p.name.split(" ").slice(-1)[0]||"").slice(0,5):"+";
+  h+='<button class="pl" style="left:'+s[1]+'%;top:'+s[2]+'%" onclick="openPick('+i+')">'+
+   '<span class="dot '+(p?"":"e")+'" style="background:'+(p?'linear-gradient(135deg,'+club.colors[0]+','+club.colors[1]+')':'transparent')+'">'+lbl+'</span>'+
+   '<small>'+s[0]+'</small></button>';
+ });
+ h+='</div></div>';
+
+ h+='<div class="card" style="padding:12px;margin-bottom:10px"><div class="lbl" style="margin-bottom:8px">ทัศนคติทีม</div>'+
+  '<div style="display:flex;gap:4px">'+
+  ["ตั้งรับสุด","ตั้งรับ","สมดุล","บุก","บุกสุด"].map(function(m){
+   return '<button onclick="setMent(\''+m+'\')" class="btn" style="flex:1;padding:8px 0;font-size:10.5px;background:'+(club.mentality===m?"rgba(43,127,255,.25)":"#141c31")+';border:1px solid '+(club.mentality===m?"#2b7fff":"#22304d")+'">'+m+'</button>';
+  }).join("")+'</div></div>';
+
+ h+='<div class="card" style="padding:12px"><div class="lbl" style="margin-bottom:6px">ตัวจริง ('+club.lineup.filter(Boolean).length+'/11)</div>';
+ slots.forEach(function(s,i){
+  var pid=club.lineup[i],p=pid?S.players[pid]:null;
+  h+='<button onclick="openPick('+i+')" style="width:100%;display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:7px;background:#141c31;margin-bottom:3px">'+
+   '<span style="width:26px;font-size:10px;font-weight:700;color:#5d7096">'+s[0]+'</span>'+
+   '<span style="flex:1;text-align:left;font-size:12px;'+(p?"":"color:#5d7096;font-style:italic")+'">'+(p?esc(p.name):"— ว่าง —")+'</span>'+
+   (p?'<span style="font-size:10px;color:#8ba0c4">'+stars(p.ca,club.rep)+'★</span>':'')+'</button>';
+ });
+ h+='</div>';
+
+ if(PICK!==null){
+  var slotP=slots[PICK][0];
+  var pool=Object.keys(S.players).map(function(k){return S.players[k];})
+   .filter(function(p){return p.club===my&&club.lineup.indexOf(p.id)<0;})
+   .sort(function(a,b){
+    var fa=a.pos===slotP?1:(a.alt.indexOf(slotP)>=0?0.88:0.6);
+    var fb=b.pos===slotP?1:(b.alt.indexOf(slotP)>=0?0.88:0.6);
+    return b.ca*fb-a.ca*fa;
+   });
+  h+='<div class="sheet" onclick="closePick()"><div onclick="event.stopPropagation()">'+
+   '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #22304d">'+
+   '<span><span style="font-size:13px;font-weight:800">เลือกนักเตะ — '+slotP+'</span><br><span style="font-size:10px;color:#5d7096">เรียงตามความเหมาะสม</span></span>'+
+   '<button onclick="closePick()" style="font-size:12px;color:#8ba0c4">ปิด</button></div><div style="padding:8px">';
+  if(club.lineup[PICK]){
+   h+='<button onclick="setSlot(null)" class="btn" style="width:100%;background:rgba(239,68,68,.15);color:#fca5a5;font-size:12px;margin-bottom:6px">เอานักเตะออก</button>';
+  }
+  pool.forEach(function(p){
+   h+='<button onclick="setSlot(\''+p.id+'\')" style="width:100%;display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;text-align:left">'+
+    posChip(p.pos)+'<span style="flex:1;font-size:12.5px">'+esc(p.name)+'</span>'+
+    '<span style="font-size:10px;font-weight:700;color:'+fitColor(p.fit)+'">'+Math.round(p.fit)+'%</span></button>';
+  });
+  h+='</div></div></div>';
+ }
+ return h;
+}
+function setFormation(f){
+ var club=S.clubs[S.myClub];
+ if(club.formation===f)return;
+ club.formation=f;club.lineup=[];club.bench=[];
+ autoXI(club,S.players);save();render();
+}
+function setMent(m){S.clubs[S.myClub].mentality=m;save();render();}
+function autoPick(){autoXI(S.clubs[S.myClub],S.players);save();render();}
+function openPick(i){PICK=i;render();}
+function closePick(){PICK=null;render();}
+function setSlot(id){
+ var club=S.clubs[S.myClub];
+ club.lineup[PICK]=id;PICK=null;save();render();
+}
+
+/* ---- table ---- */
+function tableHTML(){
+ var my=S.clubs[S.myClub],lg=S.leagues.filter(function(l){return l.id===my.leagueId;})[0];
+ var table=computeTable(lg,S.fixtures);
+ var h='<div class="card" style="overflow:hidden;margin-bottom:10px">'+
+  '<div style="display:flex;padding:8px 10px;border-bottom:1px solid #22304d;font-size:10px;color:#5d7096;font-weight:700">'+
+  '<span style="width:18px">#</span><span style="flex:1">ทีม</span>'+
+  '<span style="width:22px;text-align:center">P</span><span style="width:22px;text-align:center">W</span>'+
+  '<span style="width:22px;text-align:center">D</span><span style="width:22px;text-align:center">L</span>'+
+  '<span style="width:32px;text-align:center">+/-</span><span style="width:30px;text-align:center">PTS</span></div>';
+ table.forEach(function(r,i){
+  var c=S.clubs[r.clubId],gd=r.gf-r.ga,mine=r.clubId===S.myClub;
+  h+='<div style="display:flex;align-items:center;padding:6px 10px;font-size:11.5px;border-bottom:1px solid rgba(34,48,77,.3);'+
+   (mine?"background:rgba(224,35,95,.14)":i<4?"background:rgba(34,197,94,.05)":i>=table.length-3?"background:rgba(239,68,68,.05)":"")+'">'+
+   '<span style="width:18px;color:#5d7096">'+(i+1)+'</span>'+
+   '<span style="flex:1;display:flex;align-items:center;gap:5px;min-width:0"><i style="width:6px;height:6px;border-radius:50%;background:'+c.colors[0]+';flex:none"></i>'+
+   '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'+(mine?"font-weight:800":"")+'">'+esc(c.name)+'</span></span>'+
+   '<span style="width:22px;text-align:center;color:#8ba0c4">'+r.p+'</span>'+
+   '<span style="width:22px;text-align:center">'+r.w+'</span>'+
+   '<span style="width:22px;text-align:center">'+r.d+'</span>'+
+   '<span style="width:22px;text-align:center">'+r.l+'</span>'+
+   '<span style="width:32px;text-align:center;color:'+(gd>0?"#22c55e":gd<0?"#ef4444":"#8ba0c4")+'">'+(gd>0?"+":"")+gd+'</span>'+
+   '<span style="width:30px;text-align:center;font-weight:800">'+r.pts+'</span></div>';
+ });
+ h+='</div>';
+
+ var rec=S.fixtures.filter(function(f){return f.played&&f.lg===lg.id;}).sort(function(a,b){return b.date<a.date?-1:1;}).slice(0,10);
+ h+='<div class="card" style="padding:12px;margin-bottom:10px"><div class="lbl" style="margin-bottom:6px">ผลล่าสุด</div>';
+ rec.forEach(function(f){
+  h+='<div style="display:flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 0;border-bottom:1px solid rgba(34,48,77,.3)">'+
+   '<span style="width:46px;font-size:10px;color:#5d7096">'+fmt(f.date).slice(0,7)+'</span>'+
+   '<span style="flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+S.clubs[f.home].short+'</span>'+
+   '<span style="font-weight:800;padding:1px 6px;background:#1b2540;border-radius:5px">'+f.hg+'-'+f.ag+'</span>'+
+   '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+S.clubs[f.away].short+'</span></div>';
+ });
+ if(!rec.length)h+='<div style="font-size:12px;color:#5d7096">ยังไม่มีการแข่งขัน</div>';
+ h+='</div>';
+
+ var scorers=Object.keys(S.players).map(function(k){return S.players[k];})
+  .filter(function(p){return p.goals>0&&S.clubs[p.club].leagueId===lg.id;})
+  .sort(function(a,b){return b.goals-a.goals;}).slice(0,8);
+ h+='<div class="card" style="padding:12px"><div class="lbl" style="margin-bottom:6px">ดาวซัลโว</div>';
+ scorers.forEach(function(p,i){
+  h+='<div style="display:flex;align-items:center;gap:8px;font-size:11.5px;padding:4px 0;border-bottom:1px solid rgba(34,48,77,.3)">'+
+   '<span style="width:14px;color:#5d7096">'+(i+1)+'</span>'+
+   '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.name)+'</span>'+
+   '<span style="font-size:10px;color:#5d7096">'+S.clubs[p.club].short+'</span>'+
+   '<span style="font-weight:800;color:#f2c018">'+p.goals+'</span></div>';
+ });
+ if(!scorers.length)h+='<div style="font-size:12px;color:#5d7096">ยังไม่มีผู้ทำประตู</div>';
+ h+='</div>';
+ return h;
+}
+
+/* ---- inbox ---- */
+function inboxHTML(){
+ var h='<div class="card" style="padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">'+
+  '<span class="lbl">กล่องข้อความ</span><span class="chip" style="background:#1b2540;color:#8ba0c4">'+S.msgs.length+' ฉบับ</span></div>';
+ if(!S.msgs.length)h+='<div style="text-align:center;color:#5d7096;padding:40px;font-size:13px">ไม่มีข้อความ</div>';
+ S.msgs.forEach(function(m,i){
+  var icon=m.t==="result"?"⚽":m.t==="board"?"🏛️":"📰";
+  h+='<div class="card" style="padding:10px;margin-bottom:6px;display:flex;gap:10px;'+(m.read?"":"border-left:2px solid #e0235f")+'">'+
+   '<span style="width:30px;height:30px;border-radius:8px;background:#1b2540;display:grid;place-items:center;font-size:14px;flex:none">'+icon+'</span>'+
+   '<span style="flex:1;min-width:0"><span style="display:block;font-size:12.5px;font-weight:'+(m.read?"400":"700")+'">'+esc(m.title)+'</span>'+
+   '<span style="display:block;font-size:10px;color:#5d7096;margin-top:2px">'+fmt(m.d)+'</span>'+
+   '<span style="display:block;font-size:11.5px;color:#8ba0c4;margin-top:6px;white-space:pre-line">'+esc(m.body)+'</span></span></div>';
+  m.read=true;
+ });
+ return h;
+}
+
+/* ---- club ---- */
+function clubHTML(){
+ var my=S.myClub,club=S.clubs[my],mgr=S.manager;
+ var squad=Object.keys(S.players).map(function(k){return S.players[k];}).filter(function(p){return p.club===my;});
+ var wages=squad.reduce(function(s,p){return s+p.wage;},0);
+ var h='<button onclick="go(\'hub\')" style="font-size:12px;color:#5aa2ff;margin-bottom:10px">← กลับหน้าแรก</button>';
+ h+='<div class="card" style="padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center">'+
+  '<span style="width:52px;height:52px;border-radius:13px;background:linear-gradient(135deg,'+club.colors[0]+','+club.colors[1]+');display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff">'+club.short+'</span>'+
+  '<span><span style="display:block;font-size:16px;font-weight:900">'+esc(club.name)+'</span>'+
+  '<span style="display:block;font-size:11px;color:#8ba0c4">'+esc(club.stadium)+' · '+club.cap.toLocaleString()+' ที่นั่ง</span></span></div>';
+ h+='<div class="two">';
+ h+='<div class="card" style="padding:12px;margin-bottom:10px"><div class="lbl" style="margin-bottom:6px">การเงิน</div>'+
+  row("เงินคงเหลือ",money(club.balance))+row("งบซื้อนักเตะ",money(club.tb))+row("เพดานค่าเหนื่อย",money(club.wb))+row("จ่ายจริง/สัปดาห์",money(wages))+
+  '<div class="pbar" style="margin-top:8px"><i style="width:'+Math.min(100,wages/Math.max(club.wb,1)*100)+'%;background:'+(wages>club.wb?"#ef4444":"#22c55e")+'"></i></div></div>';
+ h+='<div class="card" style="padding:12px;margin-bottom:10px"><div class="lbl" style="margin-bottom:8px">ความพอใจ</div>'+
+  gauge("บอร์ดบริหาร",club.board)+gauge("แฟนบอล",club.fan)+'</div>';
+ h+='<div class="card" style="padding:12px;margin-bottom:10px"><div class="lbl" style="margin-bottom:6px">สิ่งอำนวยความสะดวก</div>'+
+  row("สนามซ้อม",(club.rep>75?"ดีเยี่ยม":club.rep>60?"ดี":"พอใช้"))+row("อะคาเดมี",(club.rep>75?"ยอดเยี่ยม":club.rep>60?"ดี":"พอใช้"))+
+  row("จำนวนนักเตะ",squad.length+" คน")+row("ชื่อเสียงสโมสร",club.rep)+'</div>';
+ h+='<div class="card" style="padding:12px;margin-bottom:10px"><div class="lbl" style="margin-bottom:6px">ผู้จัดการ</div>'+
+  '<div style="font-size:13px;font-weight:800">'+esc(mgr.first)+' '+esc(mgr.last)+'</div>'+
+  '<div style="font-size:11px;color:#8ba0c4;margin-bottom:6px">ไทย · '+mgr.age+' ปี · ใบอนุญาต '+mgr.lic+'</div>'+
+  row("ประวัติ",mgr.bg)+row("สไตล์",mgr.style)+row("ความน่าเชื่อถือ",mgr.rep)+'</div>';
+ h+='</div>';
+ h+='<button class="btn b2" style="width:100%;color:#fca5a5;border-color:rgba(239,68,68,.3)" onclick="resetAll()">เริ่มเกมใหม่ (ลบเซฟ)</button>';
+ return h;
+}
+function gauge(l,v){
+ var c=v>=60?"#22c55e":v>=35?"#f2c018":"#ef4444";
+ return '<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span style="color:#8ba0c4">'+l+'</span><span style="font-weight:800;color:'+c+'">'+Math.round(v)+'</span></div>'+
+  '<div class="pbar"><i style="width:'+v+'%;background:'+c+'"></i></div></div>';
+}
+function resetAll(){
+ if(confirm("ลบเซฟและเริ่มเกมใหม่?")){
+  try{localStorage.removeItem(KEY);}catch(e){}
+  S=null;M=null;OB.step=0;render();
+ }
+}
+
+/* ---- match ---- */
+function matchHTML(){
+ if(!M)return '<div style="padding:40px;text-align:center;color:#8ba0c4">ไม่พบการแข่งขัน</div>';
+ var fx=M.fx,my=S.myClub;
+ var myHome=fx.home===my;
+ var myClub=S.clubs[my],oppClub=S.clubs[myHome?fx.away:fx.home];
+ var myScore=myHome?M.hg:M.ag,oppScore=myHome?M.ag:M.hg;
+
+ if(M.done){
+  var best=null,bestR=0;
+  Object.keys(M.rat).forEach(function(id){if(M.rat[id]>bestR){bestR=M.rat[id];best=id;}});
+  var h='<div class="wrap" style="max-width:560px">'+
+   '<div class="card" style="padding:18px;text-align:center;margin-bottom:10px">'+
+   '<div class="lbl" style="margin-bottom:10px">ผลการแข่งขัน</div>'+
+   '<div style="display:flex;align-items:center;justify-content:center;gap:14px">'+
+   '<span style="flex:1;text-align:right;font-size:13px;font-weight:800">'+S.clubs[fx.home].short+'</span>'+
+   '<span style="font-size:34px;font-weight:900">'+M.hg+' <span style="color:#5d7096;font-size:22px">-</span> '+M.ag+'</span>'+
+   '<span style="flex:1;text-align:left;font-size:13px;font-weight:800">'+S.clubs[fx.away].short+'</span></div>'+
+   '<div style="margin-top:12px;font-size:12px;color:#8ba0c4">'+(myScore>oppScore?"🏆 ชนะ!":myScore===oppScore?"🤝 เสมอ":"😔 พ่ายแพ้")+'</div></div>';
+  h+='<div class="card" style="padding:12px;margin-bottom:10px"><div class="lbl" style="margin-bottom:6px">สถิติ</div>'+
+   statLine("ครองบอล",pct(M.st.pos[0],M.st.pos[1])+"%",pct(M.st.pos[1],M.st.pos[0])+"%")+
+   statLine("ยิง",M.st.sh[0],M.st.sh[1])+
+   statLine("เข้ากรอบ",M.st.ot[0],M.st.ot[1])+
+   statLine("xG",M.st.xg[0].toFixed(2),M.st.xg[1].toFixed(2))+
+   statLine("ฟาวล์",M.st.foul[0],M.st.foul[1])+'</div>';
+  if(best){
+   h+='<div class="card" style="padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px">'+
+    '<span style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#e0235f,#7c3aed);display:grid;place-items:center">⭐</span>'+
+    '<span style="flex:1"><span class="lbl">แมนออฟเดอะแมตช์</span><span style="display:block;font-size:13px;font-weight:800">'+esc(S.players[best].name)+'</span></span>'+
+    '<span style="font-size:16px;font-weight:900;color:#22c55e">'+bestR.toFixed(1)+'</span></div>';
+  }
+  h+='<button class="btn b1" style="width:100%" onclick="commitMatch()">จบการแข่งขัน →</button></div>';
+  return h;
+ }
+
+ var h='<div class="hdr"><div style="padding:10px 12px">'+
+  '<div style="display:flex;justify-content:space-between;font-size:11px;color:#8ba0c4">'+
+  '<span>'+myClub.short+'</span><span style="font-weight:800;color:#f2c018">'+M.min+"'"+'</span><span>'+oppClub.short+'</span></div>'+
+  '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:4px">'+
+  '<span style="font-size:26px;font-weight:900">'+myScore+'</span><span style="color:#5d7096">-</span><span style="font-size:26px;font-weight:900">'+oppScore+'</span></div>'+
+  '<div class="pbar" style="margin-top:8px"><i style="width:'+(M.min/90*100)+'%;background:#e0235f"></i></div>'+
+  '<div style="display:flex;gap:6px;margin-top:8px">'+
+  '<button onclick="togglePause()" class="btn" style="padding:7px 12px;font-size:11px;background:#141c31;border:1px solid #22304d">'+(M.paused?"▶ เล่นต่อ":"⏸ หยุด")+'</button>'+
+  [1,2,4].map(function(s){return '<button onclick="setSpeed('+s+')" class="btn" style="padding:7px 10px;font-size:11px;background:'+(M.speed===s?"rgba(224,35,95,.2)":"#141c31")+';border:1px solid '+(M.speed===s?"#e0235f":"#22304d")+'">'+s+'x</button>';}).join("")+
+  '<button onclick="skipMatch()" class="btn" style="margin-left:auto;padding:7px 12px;font-size:11px;background:#141c31;border:1px solid #22304d">ข้ามผล ⏭</button></div>'+
+  '</div></div>';
+
+ h+='<div class="wrap" style="padding-top:8px">';
+ h+='<div style="display:grid;gap:6px">';
+ var evs=M.ev.slice().reverse().slice(0,60);
+ evs.forEach(function(e){
+  h+='<div class="ev '+(e.t==="goal"?"g":"")+'"><b>'+e.m+"'"+'</b><p>'+esc(e.x)+'</p></div>';
+ });
+ h+='</div></div>';
+
+ if(M.ht){
+  h+='<div class="sheet" style="align-items:center"><div style="max-width:360px;padding:18px;text-align:center;border-radius:16px">'+
+   '<div class="lbl">พักครึ่ง</div>'+
+   '<div style="font-size:28px;font-weight:900;margin:8px 0 14px">'+myScore+' - '+oppScore+'</div>'+
+   '<div style="font-size:12px;color:#8ba0c4;margin-bottom:12px">พูดกับนักเตะในห้องแต่งตัว</div>'+
+   '<div style="display:grid;gap:6px">'+
+   '<button class="btn b3" onclick="htTalk(1.06)">👏 ชื่นชม — เพิ่มกำลังใจ</button>'+
+   '<button class="btn b2" onclick="htTalk(1)">😐 ใจเย็น ๆ</button>'+
+   '<button class="btn b2" onclick="htTalk(0.96)">😤 ตำหนิ — เน้นวินัย</button></div></div></div>';
+ }
+ return h;
+}
+function pct(a,b){var t=a+b;return t?Math.round(a/t*100):50;}
+function statLine(l,a,b){return '<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(34,48,77,.35)">'+
+ '<span style="width:32px;font-size:12px;font-weight:800;color:#5aa2ff">'+a+'</span>'+
+ '<span style="flex:1;text-align:center;font-size:11px;color:#8ba0c4">'+l+'</span>'+
+ '<span style="width:32px;text-align:right;font-size:12px;font-weight:800;color:#ff4d84">'+b+'</span></div>';}
+function togglePause(){M.paused=!M.paused;render();}
+function setSpeed(s){M.speed=s;render();}
+function skipMatch(){
+ if(!M)return;
+ var guard=0;
+ while(!M.done&&guard++<400){M.ht=false;simMin();}
+ render();
+}
+function htTalk(mul){
+ M.ht=false;
+ // ปรับความฟิต/ขวัญเล็กน้อยตามคำพูด
+ var my=S.myClub;
+ Object.keys(S.players).forEach(function(k){
+  var p=S.players[k];
+  if(p.club===my)p.morale=clamp(p.morale+(mul>1?3:mul<1?-2:0),0,100);
+ });
+ render();
+}
+
+/* ---- router ---- */
+function render(){
+ var app=document.getElementById("app");
+ if(!S){app.innerHTML=onboardHTML();return;}
+ if(S.screen==="match"){app.innerHTML=matchHTML();return;}
+ var body;
+ if(S.screen==="squad")body=squadHTML();
+ else if(S.screen==="player")body=playerHTML();
+ else if(S.screen==="tactics")body=tacticsHTML();
+ else if(S.screen==="table")body=tableHTML();
+ else if(S.screen==="inbox")body=inboxHTML();
+ else if(S.screen==="club")body=clubHTML();
+ else body=hubHTML();
+ app.innerHTML=layout(body);
+}
+
+/* ---- boot ---- */
+(function(){
+ var saved=loadSave();
+ if(saved){S=saved;S.screen="hub";}
+ render();
+})();
+</script>
+</body>
+</html>
